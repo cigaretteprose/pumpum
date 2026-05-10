@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PUM-PUM FATE MACHINE v1.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a002d,#3f0d6b,#ff4fa3);color:white;overflow:hidden}
+body.jackpot{background:linear-gradient(135deg,#ff69b4,#ffd700,#fff3b0);color:#3a003a}
+body.roast{animation:shake .4s linear 2}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-6px,3px)}50%{transform:translate(6px,-3px)}75%{transform:translate(-4px,-2px)}100%{transform:translate(0,0)}}
+.card{width:min(90vw,700px);background:rgba(255,255,255,.12);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);border-radius:28px;padding:30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+h1{margin:0;font-size:clamp(2rem,5vw,3.5rem)}
+.subtitle{opacity:.9;margin:10px 0 25px}
+.reels{display:flex;justify-content:center;gap:18px;margin:25px 0}
+.reel{width:110px;height:110px;display:flex;align-items:center;justify-content:center;font-size:64px;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.25);border-radius:22px}
+.reel.spinning{animation:spin .12s linear infinite}
+@keyframes spin{from{transform:translateY(-2px) scale(1.02)}to{transform:translateY(2px) scale(.98)}}
+button{border:none;border-radius:999px;padding:16px 34px;font-size:1.1rem;font-weight:700;cursor:pointer;background:linear-gradient(90deg,#ffd700,#ff7ac6);color:#3a003a}
+button:disabled{opacity:.6;cursor:not-allowed}
+#result{margin-top:22px;padding:18px;border-radius:18px;background:rgba(0,0,0,.18);line-height:1.6;font-size:1.05rem;min-height:90px}
+.footer{margin-top:12px;opacity:.8;font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🎰 PUM-PUM FATE MACHINE v1.0</h1>
+<div class="subtitle">Spesialis Pendeteksi Mood Pumkapi ✨</div>
+<div class="reels">
+<div class="reel" id="r1">✨</div>
+<div class="reel" id="r2">👑</div>
+<div class="reel" id="r3">🥑</div>
+</div>
+<button id="spinBtn">SPIN PUM PUM! 🎲</button>
+<div id="result">Klik tombol di atas buat tahu nasib mood Pumkapi hari ini. 🔮</div>
+<div class="footer">Powered by Mesin Ramalan Mood paling akurat 99,9% (katanya).</div>
+</div>
+<script>
+const emojis=['✨','👑','🥑','🍡','🌈','💖','🤡','🥔'];
+const reels=[document.getElementById('r1'),document.getElementById('r2'),document.getElementById('r3')];
+const btn=document.getElementById('spinBtn');
+const result=document.getElementById('result');
+function randEmoji(){return emojis[Math.floor(Math.random()*emojis.length)];}
+function evaluate(values){
+  const stars=values.filter(v=>v==='✨'||v==='👑').length;
+  const hasRoast=values.includes('🤡')||values.includes('🥔');
+  document.body.classList.remove('jackpot','roast');
+  if(stars===3){
+    document.body.classList.add('jackpot');
+    return '🎉 <b>JACKPOT! ✨</b><br>Oke, karena mesin bilang lu keren, lu boleh klaim satu permintaan (asal jangan minta duit) buat ngusir sedih lu hari ini. Chat orangnya gih! 💖';
+  }
+  if(hasRoast){
+    document.body.classList.add('roast');
+    return '🥔 <b>KENTANG DETECTED!</b><br>Wah, emang bener kata mesinnya, Pumkapi kalau lagi sedih auranya mirip kentang rebus. Udah gausah galau, mending lanjut makan! 😂';
+  }
+  return '🌤️ <b>Hasilnya biasa aja.</b><br>Kayak mood lu sekarang. Spin lagi Pum sampai dapet yang bagus! ✨';
+}
+btn.addEventListener('click',()=>{
+  btn.disabled=true;
+  result.innerHTML='🔮 Mesin sedang membaca aura Pumkapi...';
+  reels.forEach(r=>r.classList.add('spinning'));
+  const intervals=reels.map(reel=>setInterval(()=>{reel.textContent=randEmoji();},90));
+  const finalValues=[];
+  reels.forEach((reel,i)=>{
+    setTimeout(()=>{
+      clearInterval(intervals[i]);
+      const final=randEmoji();
+      finalValues[i]=final;
+      reel.textContent=final;
+      reel.classList.remove('spinning');
+      if(i===2){
+        setTimeout(()=>{
+          result.innerHTML=evaluate(finalValues);
+          btn.disabled=false;
+        },250);
+      }
+    },1200+i*500);
+  });
+});
+</script>
+</body>
+</html>
